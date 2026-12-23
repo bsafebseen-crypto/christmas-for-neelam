@@ -2,6 +2,9 @@
 #nav button,#gather,#leave{font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px;text-shadow:0 2px 6px #011326}
 #nav svg{stroke:var(--gold);fill:none;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 2px 4px #020824)}
 #help{margin-left:5px}
+@media(min-aspect-ratio:106/100){
+  body:has(#explorer:not([hidden])) #greeting{visibility:hidden}
+}
 .glow svg{animation:beckon 2.2s ease-in-out 3}
 @keyframes beckon{50%{filter:drop-shadow(0 0 8px #ffd775);transform:scale(1.13)}}
 #gather,#leave{position:absolute;z-index:3;bottom:var(--bottom);left:50%;transform:translateX(-50%);background:#06152899;padding:0 16px;white-space:nowrap;border-radius:30px}

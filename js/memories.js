@@ -121,12 +121,13 @@ export function createMemories(THREE,scene,camera,host,api) {
     rack.add(group);
   }
 
-  function refresh() {
-    list.replaceChildren();
+  function refresh(append=false) {
+    if(!append)list.replaceChildren();
     const entries=album();
+    if(selected)next.hidden=prev.hidden=entries.length<2;
     restore.hidden=!personal.length;
     page=Math.min(page,Math.max(0,Math.floor((entries.length-1)/3)));
-    for(const entry of entries) {
+    for(const entry of entries.slice(list.childElementCount)) {
       const row=document.createElement('div'), thumb=document.createElement('button');
       const image=document.createElement('canvas');
       const source=entry.texture.image;
@@ -199,7 +200,11 @@ export function createMemories(THREE,scene,camera,host,api) {
       const img=new Image();
       img.fetchPriority="low";
       img.src=new URL('../assets/images/memory-'+(i+1)+'.jpg',import.meta.url);
-      try {await img.decode();addPhoto(img,title,originals);refresh()}
+      try {
+        await img.decode();
+        addPhoto(img,title,originals);
+        if(!personal.length)refresh(true);
+      }
       catch {status.textContent='A frame could not load. Please refresh to try again.'}
     }
   })();
