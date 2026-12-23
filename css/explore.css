@@ -2,6 +2,22 @@
 #nav button,#gather,#leave{font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px;text-shadow:0 2px 6px #011326}
 #nav svg{stroke:var(--gold);fill:none;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 2px 4px #020824)}
 #help{margin-left:5px}
+#desktop{display:none}
+@media(min-width:960px) and (min-height:560px) and (min-aspect-ratio:106/100){
+  #desktop{position:absolute;top:calc(var(--top) + 6px);right:var(--edge);z-index:4;display:flex;gap:9px}
+  #desktop button{display:flex;align-items:center;gap:8px;padding:0 17px;min-height:38px;border-radius:30px;border:1px solid #ffeac44f;background:#0a1c37a3;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--cream);font-size:17px;font-weight:600;transition:background .2s,border-color .2s}
+  #desktop svg{width:17px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round}
+  #desktop button:hover,#controls[aria-expanded=true]{background:#203b58ca;border-color:#ffda92a6;color:var(--gold)}
+  #nav #explore{display:none}
+  #help{margin:0}
+  body:has(#desktop:not([hidden])) #audio{left:calc(var(--edge) + 47px);right:auto;top:var(--top)}
+}
+.static #help,.static #drawer>details:not(:last-of-type){display:none}
+#surprises p{line-height:1.32;padding:.3em 4px}
+#surprises button{scroll-margin-block:16px}
+#surprises [aria-live]{color:var(--gold);font-style:italic;font-size:19px}
+#surprises .restart{border:0;background:none;color:#efdbb9;font-size:16px;text-decoration:underline;text-underline-offset:4px;padding:0 5px}
+#surprises div button{color:var(--gold);padding:0 8px;margin-right:14px}
 @media(min-aspect-ratio:106/100){
   body:has(#explorer:not([hidden])) #greeting{visibility:hidden}
 }
@@ -83,7 +99,7 @@ article p{margin:.53em 0}
   #hint{margin-inline:auto}
   #progress{letter-spacing:5px}
   #nav,#help{bottom:calc(var(--bottom) + 43px)}
-  .static #retry{max-width:54px;line-height:1.02}
+  .static #retry{right:var(--edge);left:auto;bottom:calc(var(--bottom) + 48px);max-width:50px;line-height:1.05}
   #reset{bottom:var(--bottom)}
   #story p{line-height:1.18}
 }
@@ -94,6 +110,7 @@ article p{margin:.53em 0}
   #story section{top:39%}
   #story h2{font-size:25px}
   #story .rule{margin:6px 0}
+  .static #retry{bottom:calc(var(--bottom) + 54px)}
 }
 @media(max-height:490px) and (orientation:landscape){
   #below{bottom:0}
@@ -109,4 +126,6 @@ article p{margin:.53em 0}
   #from{margin-top:4px}
   #subtitle{line-height:1.05}
   #story #words p{margin:.46em auto}
+  .static #retry{top:var(--top);bottom:auto;left:calc(var(--edge) + 116px)}
+  .static #note{left:56%}
 }

@@ -18,21 +18,15 @@ export function createMemories(THREE,scene,camera,host,api) {
   const ray=new THREE.Raycaster(), pointer=new THREE.Vector2();
   ray.layers.set(1);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let selected=null, travel=0, shown=0, mode='TREE', page=0;
-  const originals=[], personal=[];
-  const album=()=>personal.length?personal:originals;
+  let selected=null, travel=0, shown=0, mode='TREE';
+  const entries=[];
   host.innerHTML=`
     <p>Open a frame here or tap one amongst the stars.</p>
     <div class="memory-album"></div>
     <button type="button" data-show>See the frames in the stars</button>
-    <input type="file" hidden multiple accept="image/*">
-    <button type="button" data-add>Add Your Own Christmas Photo</button>
-    <p>Your photos stay in this tab. They’re never uploaded and disappear when you refresh or leave.</p>
-    <button type="button" hidden data-restore>Restore original frames</button>
     <p role="status"></p>`;
-  const list=host.querySelector('.memory-album'), picker=host.querySelector('input');
+  const list=host.querySelector('.memory-album');
   const status=host.querySelector('[role=status]');
-  const restore=host.querySelector('[data-restore]');
   const view=document.createElement('section');
   view.className='memory-view';
   view.hidden=true;
@@ -49,7 +43,7 @@ export function createMemories(THREE,scene,camera,host,api) {
   document.body.append(view);
   const [prev,back,next]=view.querySelectorAll('button');
 
-  function addPhoto(imgObj, title, collection) {
+  function addPhoto(imgObj, title) {
     const t=new THREE.Texture(imgObj);
     t.colorSpace=THREE.SRGBColorSpace;
     t.needsUpdate=true;
@@ -114,85 +108,29 @@ export function createMemories(THREE,scene,camera,host,api) {
     knot.position.set(0,outerH*.5+.02,decorZ+.014);knot.scale.set(1,.72,.7);group.add(knot);
     const image=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false,fog:false}));
     image.position.z=.038;image.userData.photoSurface=true;group.add(image);
-    const entry={model:group,texture:t,title,w:outerW,h:outerH,zoom:0};
+    const entry={model:group,title,w:outerW,h:outerH,zoom:0};
     group.traverse(o=>{o.layers.set(1);if(o.material)o.material.fog=false});
     group.visible=false;
-    collection.push(entry);
+    entries.push(entry);
     rack.add(group);
+
+    const thumb=document.createElement('button');
+    const preview=document.createElement('canvas');
+    preview.width=124; preview.height=96;
+    const scale=Math.max(preview.width/imgObj.width,preview.height/imgObj.height);
+    preview.getContext('2d').drawImage(imgObj,(124-imgObj.width*scale)/2,(96-imgObj.height*scale)/2,imgObj.width*scale,imgObj.height*scale);
+    thumb.append(preview,title);
+    thumb.onclick=()=>{
+      api.scatter();
+      api.closePanel();
+      focus(entry);
+    };
+    list.append(thumb);
+    if(selected)next.hidden=prev.hidden=entries.length<2;
   }
 
-  function refresh(append=false) {
-    if(!append)list.replaceChildren();
-    const entries=album();
-    if(selected)next.hidden=prev.hidden=entries.length<2;
-    restore.hidden=!personal.length;
-    page=Math.min(page,Math.max(0,Math.floor((entries.length-1)/3)));
-    for(const entry of entries.slice(list.childElementCount)) {
-      const row=document.createElement('div'), thumb=document.createElement('button');
-      const image=document.createElement('canvas');
-      const source=entry.texture.image;
-      image.width=124; image.height=96;
-      const scale=Math.max(image.width/source.width,image.height/source.height);
-      image.getContext('2d').drawImage(source,(124-source.width*scale)/2,(96-source.height*scale)/2,source.width*scale,source.height*scale);
-      thumb.append(image,entry.title);
-      thumb.onclick=()=>{
-        api.scatter();
-        api.closePanel();
-        focus(entry);
-      };
-      row.append(thumb);
-      if(personal.length){
-        const remove=document.createElement('button');
-        remove.textContent='×';
-        remove.setAttribute('aria-label','Delete '+entry.title);
-        remove.onclick=()=>{discard(entry);refresh()};
-        row.append(remove);
-      }
-      list.append(row);
-    }
-  }
-  function discard(entry) {
-    if(selected===entry) close();
-    personal.splice(personal.indexOf(entry),1);
-    rack.remove(entry.model);
-    entry.model.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
-    entry.texture.dispose();
-  }
-  restore.onclick=()=>{
-    for(const entry of [...personal]) discard(entry);
-    refresh();
-  };
   const show=host.querySelector('[data-show]');
   show.onclick=()=>{api.scatter();api.closePanel()};
-  const add=host.querySelector('[data-add]');
-  add.onclick=()=>picker.click();
-  let serial=0;
-  picker.onchange=async()=>{
-    const files=Array.from(picker.files);
-    picker.value='';
-    add.disabled=restore.disabled=true;
-    let failed=0;
-    for(const file of files) {
-      const url=URL.createObjectURL(file);
-      try {
-        status.textContent='Preparing your photo…';
-        const img=new Image();
-        img.src=url;
-        await img.decode();
-        const c=document.createElement('canvas');
-        const s=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
-        c.width=Math.max(1,Math.round(img.naturalWidth*s));
-        c.height=Math.max(1,Math.round(img.naturalHeight*s));
-        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        addPhoto(c,'Christmas photo '+(++serial),personal);
-        page=Math.floor((personal.length-1)/3);
-      } catch { failed++ }
-      finally { URL.revokeObjectURL(url) }
-    }
-    refresh();
-    status.textContent=failed?'A photo could not be opened. Try a JPEG or PNG.':'';
-    add.disabled=restore.disabled=false;
-  };
 
   const names=['A Cuppa and Chocolate','Sunshine from Ningbo','Our Little Pink Strap'];
   (async()=>{
@@ -202,8 +140,7 @@ export function createMemories(THREE,scene,camera,host,api) {
       img.src=new URL('../assets/images/memory-'+(i+1)+'.jpg',import.meta.url);
       try {
         await img.decode();
-        addPhoto(img,title,originals);
-        if(!personal.length)refresh(true);
+        addPhoto(img,title);
       }
       catch {status.textContent='A frame could not load. Please refresh to try again.'}
     }
@@ -212,11 +149,10 @@ export function createMemories(THREE,scene,camera,host,api) {
   function focus(entry) {
     if(!entry)return;
     selected=entry;
-    page=Math.floor(album().indexOf(entry)/3);
     view.hidden=false;
     document.body.classList.add('inspecting-memory');
     view.firstElementChild.textContent=entry.title;
-    next.hidden=prev.hidden=album().length<2;
+    next.hidden=prev.hidden=entries.length<2;
     back.focus({preventScroll:true});
   }
   function close() {
@@ -225,7 +161,6 @@ export function createMemories(THREE,scene,camera,host,api) {
     document.body.classList.remove('inspecting-memory');
   }
   function step(by){
-    const entries=album();
     focus(entries[(entries.indexOf(selected)+by+entries.length)%entries.length]);
   }
   back.onclick=close;
@@ -261,7 +196,7 @@ export function createMemories(THREE,scene,camera,host,api) {
     if(!selected&&(mode!=='SCATTER'||shown<.25))return false;
     pointer.set(x/innerWidth*2-1,1-y/innerHeight*2);
     ray.setFromCamera(pointer,camera);
-    for(const entry of selected?[selected]:album()) {
+    for(const entry of selected?[selected]:entries) {
       if(!entry.model.visible)continue;
       if(ray.intersectObject(entry.model,true).some(hit=>hit.object.userData.photoSurface)){
         if(selected)step(1);else focus(entry);
@@ -280,17 +215,15 @@ export function createMemories(THREE,scene,camera,host,api) {
     const target=selected ? .51 : 0;
     dimmer.material.opacity+=(target-dimmer.material.opacity)*(reduced.matches?1:1-Math.exp(-dt*9));
     dimmer.visible=dimmer.material.opacity>.005;
-    const tall=innerWidth<innerHeight, entries=album();
+    const tall=innerWidth<innerHeight;
     if(!reduced.matches)travel+=dt;
     const shift=reduced.matches?0:rotation;
     const factor=1-Math.exp(-dt*9);
     const coords=tall?[[.255,.34],[.745,.435],[.43,.665]]:[[.22,.38],[.78,.31],[.55,.69]];
-    for(const entry of originals)if(personal.length)entry.model.visible=false;
-    entries.forEach((entry,index)=>{
-      const slot=index-3*page;
+    entries.forEach((entry,slot)=>{
       const model=entry.model;
       const active=selected===entry;
-      model.visible=slot>=0&&slot<3&&(!selected||active);
+      model.visible=!selected||active;
       if(!model.visible){entry.zoom=0;return}
       entry.zoom+=((active?1:0)-entry.zoom)*(reduced.matches?1:factor);
       const z=entry.zoom;

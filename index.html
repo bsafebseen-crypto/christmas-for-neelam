@@ -27,7 +27,6 @@
   <link rel="stylesheet" href="./css/audio.css">
   <link rel="stylesheet" href="./css/explore.css">
   <link rel="stylesheet" href="./css/games.css">
-  <link rel="stylesheet" href="./css/hands.css">
   <link rel="stylesheet" href="./css/memories.css">
 </head>
 <body>
@@ -38,6 +37,11 @@
     <nav id="nav" hidden>
       <button id="explore" aria-expanded="false" aria-controls="explorer"><svg width="24" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5"/><path d="m20 7-4 9-9 5 5-10Z"/><circle cx="14" cy="14" r="1"/></svg>Explore</button>
       <button id="help" aria-label="Your Christmas Guide" title="Your Christmas Guide"><svg width="22" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 7Q8 3 2 6v17q6-3 12 1 6-4 12-1V6q-6-3-12 1v17"/></svg></button>
+    </nav>
+    <nav id="desktop" aria-label="Scene options" hidden>
+      <button id="immersive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Immersive</button>
+      <button id="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg><span>Full Screen</span></button>
+      <button id="controls" aria-expanded="false" aria-controls="explorer">Scene Controls</button>
     </nav>
     <button id="gather" hidden>Bring Back the Tree</button>
     <button id="leave" hidden>Exit immersive mode</button>
@@ -61,7 +65,7 @@
         </svg>
         A little note for you
       </button>
-      <div id="hint">Can you find all three little surprises?<span id="progress" role="status"></span></div>
+      <div id="hint">Can you find all three little surprises?<span id="stars"><span id="progress" role="status"></span><button id="ask" hidden>Need a hint?</button></span></div>
     </div>
     <button id="replay" hidden title="Replay intro" aria-label="Replay intro">
       <svg viewBox="0 0 24 24" width="21" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg>
@@ -114,6 +118,7 @@
   <dialog id="story" aria-labelledby="story-title">
     <div id="story-art"></div>
     <section>
+      <div id="prize" aria-hidden="true"><i>★</i><i>★</i><i>★</i></div>
       <h2 id="story-title"></h2>
       <div class="rule">✦</div>
       <div id="words"></div>

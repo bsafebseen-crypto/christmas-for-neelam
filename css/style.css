@@ -51,16 +51,27 @@ h1 span{color:var(--gold);display:block;font-size:1.42em;text-shadow:0 1px 18px 
 #note:hover svg{transform:rotate(0) translateY(-4px)}
 #hint{font-size:clamp(16px,2.2vh,21px);opacity:0;transition:opacity 1.2s;margin:3px auto 1.1vh}
 #hint.shown{opacity:1}
+#stars{display:inline-flex;align-items:center;justify-content:center}
+#ask{pointer-events:auto;position:relative;min-height:0;color:var(--gold);font:italic 600 17px/1.15 'Cormorant Garamond',Georgia,serif;margin-left:12px;text-decoration:underline;text-underline-offset:3px;animation:reveal .8s both}
+#ask:after{content:'';position:absolute;inset:-5px -6px}
 #progress{margin-left:12px;color:var(--gold);letter-spacing:5px;font-size:.76em;white-space:nowrap}
 #touch{touch-action:none;cursor:grab}
 #touch:active{cursor:grabbing}
-.find{position:absolute;transform:translate(-50%,-50%);border-radius:50%;touch-action:none}
-.find:after{content:'✦';position:absolute;right:3%;top:0;color:#fffadc;font-size:21px;text-shadow:0 0 6px #ffcf48,0 0 16px #fff0a7;opacity:0;animation:glint 7.5s ease-in-out infinite}
-.find:nth-child(2):after{animation-delay:2.5s}
-.find:nth-child(3):after{animation-delay:5s}
-.find.found:after{animation:none}
-.find:hover:after,.find:focus-visible:after{opacity:1;animation:none}
-@keyframes glint{0%,20%,100%{opacity:0;transform:scale(.35) rotate(0)}9%{opacity:1;transform:scale(1.2) rotate(90deg)}}
+.find{position:absolute;transform:translate(-50%,-50%);border-radius:50%;touch-action:none;--delay:0s}
+.find:nth-child(2){--delay:2.1s}
+.find:nth-child(3){--delay:4.2s}
+.find:before,.find:after{content:'';position:absolute;pointer-events:none;opacity:0}
+.find:before{inset:-14%;background:radial-gradient(ellipse,#ffefb852,#ffd4623d 35%,transparent 69%)}
+.find:after{content:'✦';right:5%;top:0;color:#fffadc;font-size:22px;text-shadow:0 0 6px #ffcf48,0 0 16px #fff0a7}
+.find:not(.found):before,.find:not(.found):after{animation:glint 6.3s ease-in-out var(--delay) infinite}
+@keyframes glint{0%,25%,100%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.1) translateY(-2px)}}
+@media(hover:hover){
+  .find:hover:before,.find:hover:after{opacity:.95;animation:none!important}
+}
+.find:focus-visible:after,.find:active:after{opacity:1;animation:none!important}
+.find.guided:before,.find.guided:after{animation:spotlight 2.6s ease-in-out both!important}
+.find.guided:before{background:radial-gradient(ellipse,#fff6db77,#ffd15185 42%,transparent 70%)}
+@keyframes spotlight{0%,100%{opacity:0;transform:scale(.7)}25%,72%{opacity:1;transform:scale(1.32)}48%{opacity:.7;transform:scale(1.1)}}
 #sparks{pointer-events:none}
 #sparks i{position:absolute;font:normal 17px/1 Georgia;color:#ffec9b;text-shadow:0 0 7px gold}
 dialog{position:fixed;inset:0;margin:auto;border:none;background:none;color:inherit;outline:none;max-width:none;max-height:none}
@@ -85,9 +96,19 @@ article p:last-child{font-size:2.3em}
 #story h2{font-size:clamp(27px,min(3vw,5.3vh),48px);font-weight:600;line-height:1.07;color:var(--gold)}
 #story p{margin:.65em 0;font-size:clamp(18px,min(1.8vw,2.7vh),26px);font-weight:600}
 #story .back{color:var(--gold)}
-#story.reward section{top:27%}
+#prize{display:none}
+#story.reward section{top:50%;transform:translate(-50%,-50%);padding-top:var(--top);max-height:100%}
+#story.reward #prize{display:flex;justify-content:center;gap:17px;margin-bottom:1.2vh;font-size:clamp(20px,3.2vh,30px);color:var(--gold)}
+#prize i{font-style:normal;text-shadow:0 0 15px #ffd472aa}
+#story.celebrating i{animation:kindle .8s .1s both}
+#story.celebrating i:nth-child(2){animation-delay:.45s}
+#story.celebrating i:nth-child(3){animation-delay:.8s}
+@keyframes kindle{from{opacity:.12;transform:scale(.72)}70%{transform:scale(1.2);text-shadow:0 0 18px gold}to{opacity:1}}
+#story.celebrating #words{animation:reveal 1.15s .95s both}
+#story.reward #words p{margin:.48em 0;font-size:clamp(17px,2.5vh,24px);line-height:1.2}
+#story.reward #words p:nth-child(2){color:var(--gold);font-style:italic;font-size:clamp(22px,3.5vh,33px);line-height:1.14;text-wrap:balance}
+#story.reward #words p:last-child{font:400 clamp(30px,4.8vh,52px)/1.2 var(--hand);color:var(--gold);margin:.35em 0 0}
 #story.reward::backdrop{background:linear-gradient(90deg,#05112ccd,transparent 58%)}
-#story.reward p:last-child{font:400 clamp(32px,5vh,56px) var(--hand);color:var(--gold)}
 #story-art{display:none}
 .static #canvas-container{background:url('../assets/images/winter-wide.jpg') 64.5% center / auto 100% no-repeat}
 .static #story-art{display:block;position:absolute;top:26.5%;left:var(--copy);transform:translate(-50%,-50%);width:min(21vh,36vw);aspect-ratio:1;background-size:contain}
@@ -110,12 +131,16 @@ article p:last-child{font-size:2.3em}
   #note svg{width:35px}
   #hint{margin:2px 0 0;font-size:clamp(16px,2.2vh,20px)}
   #progress{display:block;font-size:14px;margin:0 auto;letter-spacing:7px}
+  #stars{display:flex;margin-top:1px}
+  #stars #progress{margin:0}
   #story::backdrop{background:radial-gradient(ellipse 35% 22% at 50% 24.5%,transparent 32%,#021126bb),linear-gradient(transparent 25%,#021127aa 48%)}
   #story section{width:min(95%,510px);top:41%;padding-inline:14px}
   #story h2{font-size:clamp(28px,4.3vh,38px)}
   #story p{font-size:clamp(18px,2.5vh,23px)}
-  #story.reward::backdrop{background:linear-gradient(#02112be8 0%,#031129df 35%,#04132812 68%)}
-  #story.reward section{top:calc(var(--top) + 18px)}
+  #story.reward::backdrop{background:linear-gradient(#02112be3,#031129e6 60%,#04132877 90%)}
+  #story.reward section{top:calc(var(--top) + 4vh);transform:translateX(-50%);padding-top:0}
+  #story.reward #words p{font-size:clamp(17px,2.25vh,22px)}
+  #story.reward #words p:nth-child(2){font-size:clamp(21px,3.05vh,28px)}
   .static #canvas-container{background-image:url('../assets/images/winter-tall.jpg');background-position:center}
 }
 @media(max-width:380px),(max-height:700px) and (orientation:portrait){
@@ -144,8 +169,10 @@ article p:last-child{font-size:2.3em}
   #story section{left:65%;width:57%;top:8%}
   #story::backdrop{background:linear-gradient(90deg,transparent 13%,#01112adc 38%)}
   #story p{font-size:17px}
-  #story.reward section{left:25%;top:8%;width:48%}
+  #story.reward section{left:50%;top:var(--top);transform:translateX(-50%);width:min(95%,620px)}
+  #story.reward::backdrop{background:#02112be5}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important}
+  .find.guided:before,.find.guided:after{animation:none!important;opacity:1}
 }

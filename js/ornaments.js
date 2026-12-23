@@ -41,7 +41,6 @@ export function createOrnaments(T) {
       map,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false
     })),...p);
   }
-  const hints = [light(tea,glint,-.28,.09,.29),light(weather,glint,.26,.19,.19),light(bow,glint,-.3,.23,.19)];
 
   // A porcelain tea service, gilded rim and individual wrapped squares.
   const tray=put(tea,new T.Group(),-.08,-.025);
@@ -231,11 +230,6 @@ export function createOrnaments(T) {
   const glitter=Array.from({length:20},()=>light(bow,glint));
   function update(t,active,elapsed,reduced) {
     if(reduced) t=0;
-    hints.forEach((sprite,i)=>{
-      const x=(t+2.7*i)%8;
-      sprite.visible=!reduced && x<1.5 && active<0;
-      if(sprite.visible) sprite.scale.setScalar(.33*sin(PI*x/1.5)**2);
-    });
     const a=active===0 ? (reduced ? .77 : elapsed) : 0;
     const sip=pulse(a,0,.63,1.15,2.15);
     cup.position.y=.118*sip;

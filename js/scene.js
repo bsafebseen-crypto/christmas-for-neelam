@@ -423,6 +423,7 @@ function createRestingScene() {
   reins.tube(palette.gold,[[.65,1.08,-1.05],[1.18,1.28,-1.05],[1.9,1.42,-1.14],[2.65,1.48,-1.28]],.035);
   reins.finish();
   const contact=new THREE.Mesh(new THREE.PlaneGeometry(15,9),new THREE.MeshBasicMaterial({map:patchTexture,color:0x253e50,transparent:true,opacity:.28,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=.02;root.add(contact);
+  const figures=[...flightGroup.children,contact];
   const lantern=new THREE.PointLight(0xffd7a5,35,19,2);lantern.position.set(-1,3,4);root.add(lantern);
   const trailLight=new THREE.PointLight(0xffd2a0,0,38,2);trailLight.position.set(4,6,9);flightGroup.add(trailLight);
   const flightDustPositions=[],flightDustSeeds=[];
@@ -456,7 +457,7 @@ function createRestingScene() {
     new THREE.Vector3(1.2,2,-1.8),new THREE.Vector3(1.3,2,-1.8),new THREE.Vector3(1.1,2.1,-1.8),
     new THREE.Vector3(.8,2.15,-1.8),new THREE.Vector3(.4,2.1,-1.8),new THREE.Vector3(.2,2,-1.8),new THREE.Vector3(0,2.1,-1.8)
   ],false,'centripetal');
-  restingScene={root,flightGroup,contact,trailLight,flightDust,santa,santaHead,santaFace,santaArms,santaLegs,sack,deer,deerHead,deerFace,deerLegs,deerHooves,reins,drop:0,rise:0,deliveryPose:0,bagReleased:false,bagOrigin:new THREE.Vector3(),bagFall:0};
+  restingScene={root,flightGroup,figures,lantern,contact,trailLight,flightDust,santa,santaHead,santaFace,santaArms,santaLegs,sack,deer,deerHead,deerFace,deerLegs,deerHooves,reins,drop:0,rise:0,deliveryPose:0,bagReleased:false,bagOrigin:new THREE.Vector3(),bagFall:0};
   updateRestingScene(0);
 }
 function updateRestingScene(dt) {
@@ -628,11 +629,13 @@ function createSnowValley() {
   valleyRoot=new THREE.Group();valleyRoot.name='immersive-snow-valley';scene.add(valleyRoot);
   const terrain=new THREE.PlaneGeometry(380,410,300,300);terrain.rotateX(-Math.PI/2);terrain.translate(0,0,-142);
   const a=terrain.attributes.position;
+  const terraces=[[-32,-48],[39,-72],[-55,-114],[62,-145]].map(([x,z])=>({x,z,height:valleyHeight(x,z)}));
   for(let i=0;i<a.count;i++){
     const x=a.getX(i),z=a.getZ(i);let h=valleyHeight(x,z)-.38*(1-THREE.MathUtils.smoothstep(-z,34,58));
-    for(const [cx,cz] of [[-32,-48],[39,-72],[-55,-114],[62,-145]]){
+    for(const {x:cx,z:cz,height} of terraces){
+      if(Math.abs(x-cx)>=8||Math.abs(z-cz)>=8)continue;
       const terrace=1-THREE.MathUtils.smoothstep(Math.hypot(x-cx,z-cz),3.5,8);
-      h=THREE.MathUtils.lerp(h,valleyHeight(cx,cz),terrace);
+      h=THREE.MathUtils.lerp(h,height,terrace);
     }
     a.setY(i,h);
   }
@@ -1795,7 +1798,7 @@ function createDust() {
 
 const skeletonGlowBaseColor=new THREE.Color(1,.76,.3);
 let reducedMotion=false;
-let models, sunlight, active=-1, turn=0, tilt=0, returnDelay=0;
+let models, sunlight, active=-1, turn=0, tilt=0, returnDelay=0, facing=0;
 const smooth=THREE.MathUtils.smoothstep;
 const startPosition=new THREE.Vector3(0,14,26), startTarget=new THREE.Vector3(0,12,0);
 const anchors=[new THREE.Vector3(5.7,-10.9,9.6),new THREE.Vector3(-2.3,4.45,4.4),new THREE.Vector3(4,-2.3,5.75)];
@@ -2058,7 +2061,11 @@ function draw(t,frameDelta,chosen,age,reduced,skipped,rewardAge){
   mainGroup.children.forEach(o=>{if(o.name==='tree-warm-spill')o.intensity=o.userData.power*options.tree;});
   starGlow.scale.setScalar(7+pulse*8);
   if(t<lit){turn=0;tilt=0;}
-  if(!reduced&&options.rotation&&t>=CONFIG.time.end&&active<0&&returnDelay<=0)turn+=dt*.11;
+  if(facing>0){
+    facing-=dt;
+    turn=reduced?0:THREE.MathUtils.damp(turn,0,5,dt);
+    tilt=reduced?0:THREE.MathUtils.damp(tilt,0,5,dt);
+  }else if(!reduced&&options.rotation&&t>=CONFIG.time.end&&active<0&&returnDelay<=0)turn+=dt*.11;
   else if(returnDelay<=0&&active<0&&!options.rotation){
     turn=THREE.MathUtils.damp(turn,0,1.7,dt);
     tilt=THREE.MathUtils.damp(tilt,0,3,dt);
@@ -2066,7 +2073,12 @@ function draw(t,frameDelta,chosen,age,reduced,skipped,rewardAge){
   mainGroup.rotation.set(tilt,turn,0);
   mainGroup.updateMatrixWorld(true);
   updateBatches(dt);
-  restingScene.root.visible=t>lit-1.7;
+  // Keep the light count stable so Santa's arrival doesn't recompile every lit material.
+  const arrived=t>lit-1.7;
+  if(restingScene.contact.visible!==arrived){
+    for(const figure of restingScene.figures)figure.visible=arrived;
+    restingScene.lantern.intensity=arrived?35:0;
+  }
   restingScene.flightGroup.scale.setScalar(smooth(t,lit-1.7,lit));
   renderer.toneMappingExposure=.55+.65*light+pulse*.18+fireworks.flash*.065;
   moveOrnaments(t,age,reduced,dt);
@@ -2083,13 +2095,20 @@ function draw(t,frameDelta,chosen,age,reduced,skipped,rewardAge){
   return hits;
 }
 
-export async function createScene(onLoss,api){
+export async function createScene(onLoss,api,signal){
   initThree();
   renderer.domElement.addEventListener('webglcontextlost', onLoss, {once:true});
+  signal?.addEventListener('abort',()=>{
+    renderer.domElement.removeEventListener('webglcontextlost',onLoss);
+    composer?.dispose();
+    renderer.dispose();
+    if(!renderer.getContext().isContextLost())renderer.forceContextLoss();
+  },{once:true});
   setupLights();
   for(const part of [setupEnvironment,createGround,createWinterBackdrop,createParticles,
       createRestingScene,createDust,createSnow,setupPostProcessing]){
     await yieldToBrowser();
+    if(signal?.aborted)return;
     part();
   }
   sunlight=new THREE.PointLight(0xffce65,0,22,2);
@@ -2111,8 +2130,13 @@ export async function createScene(onLoss,api){
   resize();
   buildUniform.value=0;
   updateBatches(0);
-  if(renderer.compileAsync&&renderer.extensions.has('KHR_parallel_shader_compile'))
+  if(renderer.compileAsync&&renderer.extensions.has('KHR_parallel_shader_compile')){
+    // Precompile for the actual linear render target used by the bloom pipeline.
+    renderer.setRenderTarget(composer.readBuffer);
     await Promise.race([renderer.compileAsync(scene,camera),new Promise(done=>setTimeout(done,3500))]);
+    if(signal?.aborted)return;
+    renderer.setRenderTarget(null);
+  }
   draw(CONFIG.time.end,0,-1,0,false,true,-1);
   draw(CONFIG.time.handoff,0,-1,0,false,false,-1);
   firstFrame=true;
@@ -2120,9 +2144,15 @@ export async function createScene(onLoss,api){
     collected:n=>collected=n,wish:()=>wishGlow=1,celebrate:()=>burstAge=0,fire:()=>cabinFlash=1,
     parallax(x,y){valleyState.pointerX=x;valleyState.pointerY=y;},
     orientation:()=>[turn,tilt],restore:([y,x])=>{turn=y;tilt=x;returnDelay=3;},
+    faceFront(){
+      turn=Math.atan2(Math.sin(turn),Math.cos(turn));
+      facing=5.5;returnDelay=0;
+      valleyState.pointerX=valleyState.pointerY=0;
+    },
     rotate(dx,dy){
+    facing=0;
     turn+=dx*5/Math.min(innerWidth,innerHeight);
     tilt=THREE.MathUtils.clamp(tilt+dy/innerHeight,-.13,.13);
     returnDelay=3;
-  },reset(){turn=tilt=returnDelay=0;valleyState.pointerX=valleyState.pointerY=0;}};
+  },reset(){turn=tilt=returnDelay=facing=0;valleyState.pointerX=valleyState.pointerY=0;}};
 }

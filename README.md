@@ -2,7 +2,7 @@
 
 An interactive Christmas card from Ningbo, China. Christmas 2026.
 
-Open the wax seal to start the piano and follow the golden star. Skip the opening at any time. Drag to rotate the tree, tap the star to make a wish or open **Explore** to visit the valley, change the weather and play. The little book opens the guide.
+Open the wax seal to start the piano and follow the golden star. Skip the opening at any time. Drag to rotate the tree, tap the star to make a wish or open **Scene Controls** (on a phone, **Explore**) to visit the valley, change the weather and play. The little book opens the guide.
 
 ## Local preview
 
@@ -17,17 +17,15 @@ Open [the card](http://127.0.0.1:8080/) in a modern browser. The ES modules need
 ## Editing
 
 - `js/config.js` contains the names, year, headings, letter, surprises, reward, audio settings, animation cues in seconds, palette and particle counts.
-- `js/world.js` contains the scene greetings and defaults. `js/explore.js` sets up the guide and ten sections. Check the personal references in these files, `index.html`, the game text and the artwork when changing recipients.
+- `js/world.js` contains the scene greetings and defaults. `js/explore.js` sets up the guide and nine sections. Check the personal references in these files, `index.html`, the game text and the artwork when changing recipients.
 - `js/main.js` coordinates the opening, controls and scene state. `js/envelope.js` draws the post. `js/scene.js` and `js/ornaments.js` render the valley, tree and keepsakes.
-- `js/games.js`, `js/memories.js` and `js/hands.js` handle games, frames and optional hand tracking. `paper-town.html` loads only when the town is opened.
+- `js/games.js` and `js/memories.js` handle the games and three preset frames. `paper-town.html` loads only when the town is opened.
 - `js/audio.js` starts playback on the first tap, fades in over 2.6 seconds and loops. The default volume is 33%. To change music, replace `assets/audio/christmas-piano.mp3` with a cleared recording, then review the cues in `js/config.js`. For silent hosting set the audio path to an empty string and omit the recording.
 - `css/` contains the responsive styles. Fonts, Three.js, the 1200 × 630 preview, fallback stills and three illustrated memories live in `assets/`.
 
 ## Privacy
 
-The camera is off by default. Choosing **Enable Hand Gestures** and granting permission loads MediaPipe from jsDelivr and a hand model from Google. These requests contact third-party servers. Frames are processed on the device. Stop the camera from its preview or hide the page to release it. Touch and mouse controls also work without a camera.
-
-Selected photos stay in this tab. Closing the wish discards its text. Tree preferences and gesture bindings can be saved in this browser. There are no tracking scripts, forms that submit data or social sharing controls.
+The browser remembers discoveries and whether the final surprise has been shown under `neelam.christmas2026.surprises.v1`. Choose **Little Surprises → Find them again → Start again** to clear just this progress. With storage disabled, progress lasts until the page closes or reloads. Tree preferences are saved separately. Closing the wish discards its text. The card uses no camera, file picker or visitor tracking.
 
 ## GitHub Pages
 

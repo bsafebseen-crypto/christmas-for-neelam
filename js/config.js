@@ -35,5 +35,18 @@ export const config = {
      'Thank you for your patience, your kindness and all the laughs along the way.',
      `Here’s to more bright ideas in ${year+1}!`]
   ],
-  reward: ['You found them all!', 'I hope this brought a little smile to your face.', `Merry Christmas, ${recipient}!`, `From ${sender}`]
+  clues: [
+    'Something warm is waiting for you among the presents.',
+    'A little piece of British weather is hiding in the tree.',
+    'Look for a colour we both know very well.'
+  ],
+  reward: [
+    'You found them all! ✨',
+    'Do you remember that little quote you liked?',
+    "Sometimes, the reason you see kindness in others is because there's so much of it in you.",
+    `I still think that's true, ${recipient}.`,
+    'I hope this little surprise has brought a smile to your face.',
+    'Merry Christmas! 🎄',
+    `— ${sender}`
+  ]
 };
