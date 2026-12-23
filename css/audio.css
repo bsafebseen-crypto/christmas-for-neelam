@@ -1,0 +1,40 @@
+.piano {
+  display: flex;
+  gap: 2px;
+}
+.piano button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #ffe7af;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.piano svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 1px 3px #05152e);
+}
+.piano button:hover { color: #fff9eb; }
+.piano button:first-child svg > path { fill: currentColor; }
+.piano .playing svg > path,
+.piano button:not(.playing) g,
+.piano .muted svg > path:nth-child(2),
+.piano button:last-child:not(.muted) svg > path:last-child { display: none; }
+.piano g path { stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .piano .playing g path {
+    transform-origin: 50% 50%;
+    animation: piano-pulse .85s ease-in-out infinite alternate;
+  }
+  .piano .playing g path:last-child { animation-delay: -.65s; }
+  @keyframes piano-pulse { to { transform: scaleY(.66); } }
+}

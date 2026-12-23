@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061528">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Merry Christmas, Neelam! | From Stellan</title>
+  <meta name="description" content="A little Christmas surprise from Ningbo, China. Wishing you and your family a wonderful Christmas and a happy New Year.">
+  <meta property="og:title" content="A Christmas Surprise for Neelam 🎄">
+  <meta property="og:description" content="A little something to brighten your Christmas, all the way from Ningbo, China.">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bsafebseen-crypto.github.io/christmas-for-neelam/">
+  <meta property="og:image" content="https://bsafebseen-crypto.github.io/christmas-for-neelam/assets/images/christmas-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Merry Christmas, Neelam! A golden star lights up the tree beneath the northern lights.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A Christmas Surprise for Neelam 🎄">
+  <meta name="twitter:description" content="A little something to brighten your Christmas, all the way from Ningbo, China.">
+  <meta name="twitter:image" content="https://bsafebseen-crypto.github.io/christmas-for-neelam/assets/images/christmas-preview.jpg">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/audio.css">
+  <link rel="stylesheet" href="./css/explore.css">
+  <link rel="stylesheet" href="./css/games.css">
+  <link rel="stylesheet" href="./css/hands.css">
+  <link rel="stylesheet" href="./css/memories.css">
+</head>
+<body>
+  <main id="world">
+    <div id="canvas-container" aria-hidden="true"></div>
+    <div id="shade"></div>
+    <span id="meteor" hidden></span>
+    <nav id="nav" hidden>
+      <button id="explore" aria-expanded="false" aria-controls="explorer"><svg width="24" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5"/><path d="m20 7-4 9-9 5 5-10Z"/><circle cx="14" cy="14" r="1"/></svg>Explore</button>
+      <button id="help" aria-label="Your Christmas Guide" title="Your Christmas Guide"><svg width="22" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 7Q8 3 2 6v17q6-3 12 1 6-4 12-1V6q-6-3-12 1v17"/></svg></button>
+    </nav>
+    <button id="gather" hidden>Bring Back the Tree</button>
+    <button id="leave" hidden>Exit immersive mode</button>
+    <section id="greeting" hidden>
+      <div class="year"><span></span></div>
+      <h1></h1>
+      <div class="sign"><div class="rule">✦</div><p id="subtitle"></p><p id="from"></p></div>
+    </section>
+    <div id="touch" hidden>
+      <button class="find" aria-label="A cup of tea and chocolate"></button>
+      <button class="find" aria-label="A little rain cloud"></button>
+      <button class="find" aria-label="A pink reflective ribbon"></button>
+    </div>
+    <div id="below" hidden>
+      <button id="note">
+        <svg viewBox="0 0 54 40" width="46" aria-hidden="true">
+          <path d="M2 5h50v31H2Z" fill="#fff1d1" stroke="#c29450"/>
+          <path d="m2 36 25-21 25 21M2 5l25 20L52 5" stroke="#bb8542" fill="#ffefd1"/>
+          <circle cx="27" cy="24" r="6.4" fill="#902136" stroke="#bc6844"/>
+          <path d="M27 20l1 2.7h3l-2.4 2 1 3-2.6-1.8-2.6 1.8 1-3-2.4-2h3z" fill="#ffdb82"/>
+        </svg>
+        A little note for you
+      </button>
+      <div id="hint">Can you find all three little surprises?<span id="progress" role="status"></span></div>
+    </div>
+    <button id="replay" hidden title="Replay intro" aria-label="Replay intro">
+      <svg viewBox="0 0 24 24" width="21" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg>
+      <span>Replay intro</span>
+    </button>
+    <button id="reset" hidden aria-label="Reset view" title="Reset view">Reset view</button>
+  </main>
+  <aside id="explorer" hidden aria-label="Explore Your Wonderland">
+    <button id="dismiss" aria-label="Close Explore">×</button>
+    <div id="drawer">
+      <small>WINTER REVERIE · CHRISTMAS 2026</small>
+      <h2>Neelam's Winter Wonderland</h2>
+      <p>A little world of snow, stars and Christmas magic, made just for you.</p>
+      <p>From Stellan · Ningbo, China</p>
+    </div>
+  </aside>
+  <div id="message" hidden role="status"><strong></strong><p></p></div>
+  <dialog id="guide">
+    <div class="paper">
+      <button class="close" aria-label="Close guide">×</button>
+      <div class="read">
+        <small>WINTER REVERIE</small>
+        <h2>Your Christmas Guide</h2>
+        <p>Welcome to your very own winter wonderland, Neelam!</p>
+        <div id="guide-topics"></div>
+        <p>A little Christmas magic is waiting for you.</p>
+        <button class="back">Let's Explore!</button>
+      </div>
+    </div>
+  </dialog>
+  <div id="town" hidden><button>Exit town ×</button></div>
+  <button id="envelope" aria-label="A little Christmas surprise for you. Open the seal.">
+    <canvas aria-hidden="true"></canvas>
+    <span id="invite">A little Christmas surprise for you<small><span id="action">Click</span> the seal to open</small></span>
+  </button>
+  <div id="loading" role="status">Preparing a little Christmas magic...</div>
+  <button id="retry" hidden onclick="location.reload()">Retry 3D</button>
+  <button id="skip" hidden>Skip intro</button>
+  <div id="audio"></div>
+  <dialog id="letter" aria-labelledby="dear">
+    <div class="paper">
+      <button class="close" aria-label="Back to the tree" autofocus>×</button>
+      <div class="read" tabindex="0">
+        <div class="crest">✧ ❄ ✧</div>
+        <article></article>
+        <button class="back">Back to the tree</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="story" aria-labelledby="story-title">
+    <div id="story-art"></div>
+    <section>
+      <h2 id="story-title"></h2>
+      <div class="rule">✦</div>
+      <div id="words"></div>
+      <button class="back" autofocus>Back to the tree</button>
+    </section>
+  </dialog>
+  <div id="sparks" aria-hidden="true"></div>
+  <noscript>Please enable JavaScript to open this Christmas card.</noscript>
+  <script type="module" src="./js/main.js" onerror="document.getElementById('loading').textContent='The card could not load.'; document.getElementById('retry').hidden=false;"></script>
+</body>
+</html>

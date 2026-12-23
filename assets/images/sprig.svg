@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<g id="pine" stroke="#244b35" stroke-linecap="round">
+<path d="M0 0Q20 10 64 8" stroke-width="2" fill="none"/>
+<path d="M12 5l16 10M14 5l15-4M22 7l13 10M24 6l15-7M32 7l13 9M32 7l14-6M42 8l14 7M42 8l14-5M47 8l16 5M47 8l16-3M53 8l14 1" stroke-width="2.3"/>
+</g>
+<radialGradient id="berry" cx=".32" cy=".28" r=".7"><stop stop-color="#ff8972"/><stop offset=".4" stop-color="#ae2634"/><stop offset="1" stop-color="#640e1e"/></radialGradient>
+</defs><g transform="translate(1 2)"><use href="#pine" transform="rotate(5) scale(1.35)"/><use href="#pine" transform="rotate(29) scale(1.2)"/><use href="#pine" transform="rotate(70) scale(1.24)"/><use href="#pine" transform="rotate(52)"/>
+<g fill="url(#berry)"><circle cx="18" cy="21" r="7"/><circle cx="30" cy="25" r="8"/><circle cx="21" cy="35" r="6"/></g></g></svg>

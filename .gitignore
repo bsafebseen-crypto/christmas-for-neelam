@@ -1,0 +1,10 @@
+assets/audio/*
+*.mp3
+!assets/audio/christmas-piano.mp3
+*.wav
+*.m4a
+*.zip
+.DS_Store
+Thumbs.db
+node_modules/
+.env*

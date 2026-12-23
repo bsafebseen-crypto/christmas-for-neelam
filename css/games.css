@@ -1,0 +1,135 @@
+#christmas-fun {
+  position:absolute; inset:0; z-index:8; overflow:hidden; outline:none;
+  background:linear-gradient(#02112799,transparent 25%,transparent 68%,#0211279e);
+  text-align:center; color:var(--cream); font-weight:600;
+  text-shadow:0 2px 8px #010b20, 0 1px 2px #010b20;
+}
+#christmas-fun canvas,.fun-stage,.fun-sky {position:absolute; inset:0; width:100%; height:100%}
+#christmas-fun canvas {pointer-events:none}
+#christmas-fun button {text-shadow:inherit}
+#christmas-fun header,.fun-caption,.fun-palette,.fun-result {
+  position:absolute; left:50%; width:max-content; max-width:94%; transform:translateX(-50%);
+}
+#christmas-fun header {
+  top:calc(var(--top) + 9px); max-width:calc(100% - 140px); width:100%;
+  pointer-events:none; line-height:1.16;
+}
+#christmas-fun h2 {
+  font-size:clamp(23px,min(4vh,4.4vw),38px); color:var(--gold);
+  line-height:1.04; font-weight:600; margin-bottom:6px;
+}
+#christmas-fun p {font-size:clamp(17px,2.6vh,23px)}
+.fun-exit {
+  display:flex; gap:6px; align-items:center; position:absolute; top:var(--top);
+  right:var(--edge); color:var(--gold); font-size:18px;
+}
+.fun-exit span {font:24px Georgia,serif}
+.fun-count {font-size:22px; letter-spacing:.17em; color:#ffdb83}
+.fun-caption,.fun-palette {bottom:calc(var(--bottom) + 10px)}
+.fun-star {
+  position:absolute; top:0; left:0; height:60px; width:60px; touch-action:none;
+  filter:drop-shadow(0 0 7px #ffc538) drop-shadow(0 0 14px #ffa6208c);
+}
+.fun-star svg {width:41px; height:41px; transform:rotate(-10deg); vertical-align:middle}
+.fun-star:before {
+  content:''; position:absolute; z-index:-1; top:28px; left:30px;
+  width:86px; height:4px; transform:rotate(-56deg); transform-origin:left;
+  background:linear-gradient(90deg,#fff5ae,transparent); pointer-events:none;
+}
+.fun-result {
+  top:42%; left:var(--copy); width:min(88%,360px); padding:20px;
+  background:radial-gradient(ellipse closest-side,#00142ae6,#00142a77,transparent);
+}
+#christmas-fun .fun-gold {
+  background:linear-gradient(135deg,#fff1c4,#eac080); color:#3a240c;
+  text-shadow:none; border-radius:30px; padding:8px 18px; font-weight:600;
+}
+.fun-result button {margin-top:14px}
+.fun-sky {cursor:crosshair; touch-action:manipulation}
+body:has(#christmas-fun[data-game="1"]:not([hidden])) #message {
+  top:calc(var(--top) + 95px); font-size:16px;
+}
+.fun-palette,.fun-editor {
+  background:#051733cc; border:1px solid #efce882e; border-radius:22px;
+  -webkit-backdrop-filter:blur(15px); backdrop-filter:blur(15px);
+  box-shadow:0 8px 38px #030b2759;
+}
+.fun-palette {padding:6px 12px 4px; border-radius:26px}
+.fun-palette button {width:46px}
+.fun-palette button:before,.fun-colours input {
+  content:''; display:block; width:28px; height:28px; margin:auto; border-radius:50%;
+  background:radial-gradient(ellipse at 28% 22%,#ffffffc0 1%,transparent 36%,#00133138),var(--tint);
+  box-shadow:0 0 0 1px #ffffff73;
+}
+.fun-palette button[aria-pressed=true]:before {outline:1px solid var(--cream); outline-offset:4px}
+.fun-editor,.fun-wish {
+  position:absolute; top:50%; transform:translate(-50%,-50%);
+  overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  max-height:calc(100% - var(--top) - var(--bottom) - 46px);
+}
+.fun-editor {
+  left:var(--copy); width:min(40%,374px); padding:18px;
+  display:grid; gap:12px; font-size:18px; color-scheme:dark;
+}
+.fun-editor select {
+  font:inherit; width:100%; min-width:0; border:1px solid #ffdb924a; border-radius:12px;
+  color:var(--cream); background:#102748; padding:6px 12px; height:44px;
+}
+.fun-colours,.fun-actions,.fun-speed {display:flex; align-items:center; justify-content:space-around; gap:10px}
+.fun-colours label {cursor:pointer; flex:1; white-space:nowrap; line-height:1.1}
+.fun-colours input {
+  padding:0; overflow:hidden; border:none; width:36px; height:36px;
+  margin:3px auto 6px; cursor:pointer; background:none;
+}
+.fun-colours input::-webkit-color-swatch-wrapper {padding:0}
+.fun-colours input::-webkit-color-swatch {border:none; border-radius:50%}
+.fun-colours input::-moz-color-swatch {border:none}
+.fun-speed {white-space:nowrap}
+.fun-speed input {min-width:0; flex:1; accent-color:var(--gold); height:40px; margin:0}
+.fun-actions button {font-size:17px; line-height:1.1}
+.fun-actions button:last-child {color:var(--gold); text-decoration:underline; text-underline-offset:4px}
+#christmas-fun:has(.fun-wish) {background:#04112687}
+.fun-wish {
+  top:calc(50% + 17px); left:50%; width:min(92%,480px);
+  color:#492d1b; text-shadow:none; padding:24px clamp(21px,6vw,44px);
+  background:radial-gradient(ellipse at 42% 38%,#fffdf4,#fff3d7 72%,#e3c49c);
+  outline:1px solid #c4974c; outline-offset:-7px; border:2px solid #fff6d4;
+  box-shadow:0 12px 70px #02092685, inset 0 0 0 2px #d5b16e;
+}
+.fun-wish div {color:#b2771b; margin-bottom:8px; display:flex; align-items:center; justify-content:center; gap:12px}
+.fun-wish div:before,.fun-wish div:after {content:''; height:1px; width:21%; background:linear-gradient(90deg,transparent,#b2771b)}
+.fun-wish div:after {transform:rotate(180deg)}
+#christmas-fun .fun-wish h2 {color:#80202a; font:400 clamp(30px,7.5vw,43px)/1.12 var(--hand)}
+.fun-wish textarea {
+  width:100%; font:inherit; font-size:max(18px,1em); color:inherit; padding:10px 12px;
+  margin:16px auto 2px; border:1px solid #cea96b; background:#fffdf689;
+  height:clamp(72px,14vh,140px); resize:vertical; display:block; border-radius:4px;
+}
+.fun-wish textarea::placeholder {color:#826846}
+.fun-wish small {display:block; font-size:16px; margin:8px auto 15px; line-height:1.16}
+.fun-wish button {background:#852332; border-radius:34px; padding:7px 19px; color:#fff5d8}
+@media(max-aspect-ratio:10599/10000) {
+  .fun-result {top:17%; padding-top:8px}
+  .fun-editor {
+    top:auto; bottom:var(--bottom); transform:translateX(-50%); width:min(96%,390px);
+    max-height:48%; gap:5px; padding:10px 14px; font-size:17px;
+  }
+  .fun-editor h2 {margin-bottom:0!important}
+  .fun-actions {gap:6px}
+  .fun-actions .fun-gold {padding-inline:12px!important}
+  #christmas-fun header {max-width:calc(100% - 124px)}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .fun-editor {left:calc(23% + var(--edge)); width:min(45%,334px); gap:5px; padding:12px; max-height:94%; font-size:16px}
+  .fun-editor h2 {margin:0!important}
+  #christmas-fun .fun-actions button {padding:5px 8px; font-size:16px}
+  .fun-wish {padding:14px 20px}
+  .fun-wish div {display:none}
+  #christmas-fun .fun-wish h2 {font-size:33px; margin-bottom:4px}
+  .fun-wish textarea {height:54px; margin-top:7px}
+  .fun-wish small {margin:5px auto}
+  .fun-palette {padding:3px 12px; bottom:var(--bottom)}
+  .fun-palette p {display:inline; vertical-align:middle}
+  .fun-palette button {vertical-align:middle}
+  .fun-result {top:34%; padding:6px}
+}
